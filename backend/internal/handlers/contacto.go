@@ -19,7 +19,7 @@ func NewContactHandler(s store.Store) *ContactHandler {
 // POST /api/contacto
 func (h *ContactHandler) Create(w http.ResponseWriter, r *http.Request) {
 	var c models.ContactMessage
-	if err := json.NewDecoder(r.Body).Decode(&c); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 32<<10)).Decode(&c); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON")
 		return
 	}
