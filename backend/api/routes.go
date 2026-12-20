@@ -56,7 +56,7 @@ func NewRouter(cfg *config.Config) http.Handler {
 	})
 
 	// Auth
-	mux.HandleFunc("POST /api/admin/login", loginHandler(cfg, sessions))
+	mux.HandleFunc("POST /api/admin/login", loginHandler(cfg, sessions, nuevoLimiteLogin()))
 	mux.Handle("POST /api/admin/logout", auth(http.HandlerFunc(logoutHandler(sessions))))
 
 	// Articles (public)
@@ -117,21 +117,28 @@ func serveSPA(distDir string) http.HandlerFunc {
 	}
 }
 
-func loginHandler(cfg *config.Config, sessions *middleware.SessionStore) http.HandlerFunc {
+func loginHandler(cfg *config.Config, sessions *middleware.SessionStore, limite *limiteLogin) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		ip := ipCliente(r)
+		if limite.bloqueado(ip) {
+			http.Error(w, `{"error":"too many attempts, try again later"}`, http.StatusTooManyRequests)
+			return
+		}
 		var creds struct {
 			User string `json:"user"`
 			Pass string `json:"pass"`
 		}
-		if err := json.NewDecoder(r.Body).Decode(&creds); err != nil {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<10)).Decode(&creds); err != nil {
 			http.Error(w, `{"error":"invalid JSON"}`, http.StatusBadRequest)
 			return
 		}
 
-		if creds.User != cfg.AdminUser || creds.Pass != cfg.AdminPass {
+		if !credencialesValidas(creds.User, creds.Pass, cfg.AdminUser, cfg.AdminPass) {
+			limite.fallo(ip)
 			http.Error(w, `{"error":"invalid credentials"}`, http.StatusUnauthorized)
 			return
 		}
+		limite.exito(ip)
 
 		token, err := sessions.Create()
 		if err != nil {

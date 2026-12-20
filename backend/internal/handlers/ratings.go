@@ -46,7 +46,7 @@ func (h *RatingHandler) Rate(w http.ResponseWriter, r *http.Request) {
 	var input struct {
 		Score int `json:"score"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<10)).Decode(&input); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid JSON")
 		return
 	}
