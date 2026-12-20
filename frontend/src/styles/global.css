@@ -5,7 +5,7 @@
   --text-dark: #1a1a2e;
   --text-secondary: #555;
   --text-light: #666;
-  --text-muted: #999;
+  --text-muted: #6e6e6e; /* 4.5:1 or more on the light backgrounds */
   --bg-light: #f8f9fa;
   --bg-surface: #ffffff;
   --bg-card: #fafafa;
@@ -48,7 +48,7 @@ body {
   --text-dark: #e0e0e0;
   --text-secondary: #aaa;
   --text-light: #999;
-  --text-muted: #666;
+  --text-muted: #8a8a8a; /* 4.8:1 or more on the dark backgrounds */
   --bg-light: #121212;
   --bg-surface: #1e1e1e;
   --bg-card: #1a1a1a;

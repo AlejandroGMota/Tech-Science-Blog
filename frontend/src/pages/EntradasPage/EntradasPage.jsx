@@ -48,6 +48,7 @@ export default function EntradasPage() {
           <input
             type="text"
             placeholder="Buscar artículos..."
+            aria-label="Buscar artículos"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="search-input"
@@ -57,6 +58,7 @@ export default function EntradasPage() {
               <button
                 key={t.value}
                 className={`type-chip${articleType === t.value ? ' active' : ''}`}
+                aria-pressed={articleType === t.value}
                 onClick={() => setArticleType(articleType === t.value ? '' : t.value)}
               >
                 {t.label}
@@ -70,6 +72,7 @@ export default function EntradasPage() {
             <button
               key={cat.value}
               className={`category-chip${category === cat.value ? ' active' : ''}`}
+              aria-pressed={category === cat.value}
               onClick={() => setCategory(category === cat.value ? '' : cat.value)}
             >
               {cat.label}
