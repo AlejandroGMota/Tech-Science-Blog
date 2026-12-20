@@ -56,13 +56,25 @@ func (h *RatingHandler) Rate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The SQLite and Oracle stores insert the rating without looking for the
+	// article, so a typo'd or deleted slug collected ratings. Check it here,
+	// for every store.
+	if _, err := h.store.GetArticleBySlug(slug); err != nil {
+		writeError(w, http.StatusNotFound, "article not found")
+		return
+	}
+
 	rating := &models.Rating{
 		Score:  input.Score,
 		IPHash: hashIP(r),
 	}
 
 	if err := h.store.RateArticle(slug, rating); err != nil {
-		writeError(w, http.StatusConflict, err.Error())
+		if err.Error() == "already rated" {
+			writeError(w, http.StatusConflict, err.Error())
+			return
+		}
+		writeError(w, http.StatusInternalServerError, "could not save rating")
 		return
 	}
 
