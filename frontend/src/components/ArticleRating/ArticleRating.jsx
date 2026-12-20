@@ -38,7 +38,7 @@ export default function ArticleRating({ slug }) {
             onMouseEnter={() => !voted && setHover(star)}
             onMouseLeave={() => setHover(0)}
             disabled={voted}
-            aria-label={`Rate ${star} stars`}
+            aria-label={`Calificar con ${star} ${star === 1 ? 'estrella' : 'estrellas'}`}
           >
             &#9733;
           </button>
